@@ -1,0 +1,24 @@
+# External tools for the Santa's Sleigh build and run scripts.
+#
+# Copy this file to tools.cfg (not checked in) and set what you need.
+# Without tools.cfg - or for anything left unset - each tool is run by
+# its plain name from your PATH.
+#
+# One NAME=value a line, no spaces around '=': the Makefile includes
+# this file and the run-*.sh scripts source it, so it must read the same
+# to make and to the shell. Use absolute paths, or ~/ at the start.
+
+# cc65 (ca65, ld65). CC65_HOME is cc65's own variable: with it set,
+# CA65/LD65 default to its bin/. An installed cc65 needs neither.
+#CC65_HOME=~/c64/cc65
+#CA65=ca65
+#LD65=ld65
+
+# VICE: c1541 makes the discs, x64sc runs the C64 version, xvic the VIC-20
+#C1541=c1541
+#X64SC=x64sc
+#XVIC=xvic
+
+# python3 (the build tools and tests), zip (make zips)
+#PYTHON=python3
+#ZIP=zip
