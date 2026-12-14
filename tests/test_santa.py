@@ -2,7 +2,7 @@
 """Headless tests: run routines of the built program on a bare 6502 core."""
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from sim6502 import CPU
+from cpu6502 import CPU
 
 root = os.path.join(os.path.dirname(__file__), '..')
 sym = {}

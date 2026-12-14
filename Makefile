@@ -5,6 +5,8 @@
 # the same file.
 -include tools.cfg
 tilde = $(patsubst ~%,$(HOME)%,$(1))
+RAD_TOOLS ?= $(firstword $(wildcard ../tools/rad-tools ../../tools/rad-tools ../../../tools/rad-tools ../rad-tools))
+override RAD_TOOLS := $(call tilde,$(RAD_TOOLS))
 ifneq ($(strip $(CC65_HOME)),)
 CC65_HOME := $(call tilde,$(CC65_HOME))
 export CC65_HOME
@@ -14,11 +16,9 @@ endif
 CA65   ?= ca65
 LD65   ?= ld65
 PYTHON ?= python3
-C1541  ?= c1541
 ZIP    ?= zip
 override CA65  := $(call tilde,$(CA65))
 override LD65  := $(call tilde,$(LD65))
-override C1541 := $(call tilde,$(C1541))
 
 C64_DISC := build/santa.d64
 VIC_DISC := build/santa-vic.d64
@@ -37,7 +37,7 @@ build/santa.prg: src/santa.s src/data.inc santa.cfg
 	$(LD65) -C santa.cfg -o $@ -Ln build/santa.lbl -m build/santa.map build/santa.o
 
 $(C64_DISC): build/santa.prg
-	$(C1541) -format "santa,as" d64 $@ -write $< santa >/dev/null
+	$(RAD_D64) $@ "santa,as" $< santa
 
 run: $(C64_DISC) ## build and run the C64 version in VICE
 	./run-c64.sh
@@ -59,7 +59,7 @@ build/vicload.prg: src/vicload.s vicload.cfg
 	$(LD65) -C vicload.cfg -o $@ build/vicload.o
 
 $(VIC_DISC): build/vicload.prg build/vic.prg
-	$(C1541) -format "santa,vc" d64 $@ -write build/vicload.prg santa -write build/vic.prg game >/dev/null
+	$(RAD_D64) $@ "santa,vc" build/vicload.prg santa build/vic.prg game
 
 run-vic: $(VIC_DISC) ## build and run the VIC-20 version in VICE
 	./run-vic20.sh
@@ -88,18 +88,18 @@ $(ZIPS):
 	@rm -f $@
 	$(ZIP) -j -X $@ $^
 
-# --- Releases: the shared rules in rad-tools/release.mk (make release, make publish TAG=vX.Y.Z; see its header) ---
+# --- Releases: the shared rules in rad-tools (mk/port.mk: make release, make publish TAG=vX.Y.Z, make check-release; see release.mk's header) ---
 RELEASE_NAME    := santa
 RELEASE_ZIPS    := $(ZIPS)
 RELEASE_ZIPCMD  := $(ZIP)
-RAD_TOOLS ?= ../../tools/rad-tools
--include $(RAD_TOOLS)/release.mk
-ifeq ($(wildcard $(RAD_TOOLS)/release.mk),)
-release publish:
-	@echo "$@: needs the rad-tools folder next to the ports' folder (or RAD_TOOLS=/path/to/rad-tools)" >&2; exit 1
+-include $(RAD_TOOLS)/mk/port.mk
+ifndef RAD_PORT_MK
+release publish check-release:
+	@echo "$@: needs rad-tools (RAD_TOOLS=/path/to/rad-tools in tools.cfg, or a tools/rad-tools folder beside the ports)" >&2; exit 1
 endif
+RAD_D64 ?= $(error making the discs needs rad-tools with c64/d64.py (RAD_TOOLS=/path/to/rad-tools in tools.cfg))
 
 clean: ## remove build/
 	rm -rf build
 
-.PHONY: all help data c64 run test vic run-vic test-vic zips release publish clean
+.PHONY: all help data c64 run test vic run-vic test-vic zips release publish check-release clean

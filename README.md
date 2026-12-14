@@ -69,8 +69,10 @@ keeps eight high scores; the VIC-20 keeps three and shows its instructions befor
 
 ## Building
 
-Needs [cc65](https://cc65.github.io/) (ca65, ld65), python3 and VICE's `c1541`. If they are not on
-your PATH, copy `tools.cfg.tmpl` to `tools.cfg` and set the paths.
+Needs [cc65](https://cc65.github.io/) (ca65, ld65), python3 and the shared
+[rad-tools](https://github.com/radrestoration/rad-tools) folder (it writes the disc images, and the tests use
+its 6502). If they are not on your PATH, or rad-tools is not in a `tools/rad-tools` folder beside the ports,
+copy `tools.cfg.tmpl` to `tools.cfg` and set the paths.
 
     make            # both disc images, in build/
     make run        # C64 in VICE

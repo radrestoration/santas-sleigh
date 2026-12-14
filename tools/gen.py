@@ -4,7 +4,10 @@
 gen.py PROGRAM data.inc            C64 data
 gen.py PROGRAM data.inc vicu.inc   C64 and VIC-20 data
 """
-import math, random, re, sys
+import math, os, random, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import radtools                             # rad-tools: common/soundmap.py (the SID frequency sums)
+import soundmap
 
 src, out = sys.argv[1], sys.argv[2]
 HEADER = "; Made by tools/gen.py from the original BASIC program: do not edit by hand.\n"
@@ -135,9 +138,8 @@ def burst(seed):                           # PROCexplode: 20 random rays
 
 table('sprite_data', sleigh(226) + sleigh(227) + burst(1) + burst(2))
 
-def sidfreq(pitch):                        # BBC SOUND pitch -> SID (NTSC clock)
-    hz = 261.63 * 2 ** ((pitch - 53) / 48)
-    return min(65535, round(hz * 16777216 / 1022727))
+def sidfreq(pitch):                        # BBC SOUND pitch -> SID (NTSC clock; this port tunes middle C to 261.63 Hz)
+    return soundmap.sid_reg(soundmap.bbc_pitch_hz(pitch, 261.63), soundmap.CLOCK_NTSC)
 table('freq_lo', [sidfreq(p) for p in range(256)])
 table('freq_hi', [sidfreq(p) >> 8 for p in range(256)])
 
